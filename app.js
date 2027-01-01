@@ -31,7 +31,12 @@ $('cv').onpointermove=e=>{if(e.buttons){const r=$('cv').getBoundingClientRect();
 function share(cv){cv.toBlob(async b=>{const file=new File([b],'jesus-love.png',{type:'image/png'});if(navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file]})}catch{}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=file.name;a.click()}})}
 $('shareCard').onclick=()=>share($('cv'));
 let daily=null;
-$('shareMsg').onclick=async()=>{if(!daily)return;const v=document.createElement('canvas');v.width=1080;v.height=1350;const c=v.getContext('2d');c.fillStyle=P[0][0];c.fillRect(0,0,1080,1350);c.fillStyle=P[0][1];c.direction='rtl';c.textAlign='center';c.font='bold 52px Cairo';let y=wrap(c,daily.v,170,920,76);c.font='40px Cairo';y=wrap(c,daily.m,y+30,920,60);wrap(c,daily.q,y+30,920,60);try{c.drawImage(await load(logo),70,1150,130,130)}catch{}c.fillText('Jesus Love',540,1260);share(v)};
+$('shareMsg').onclick=async()=>{if(!daily)return;const v=document.createElement('canvas');v.width=1080;let c=v.getContext('2d');const rows=[];
+for(const[t,font,h]of[[daily.v,'700 60px Amiri',96],[daily.m,'42px Cairo',68],[daily.q,'700 42px Cairo',68]]){if(!t?.trim())continue;if(rows.length)rows.push(['',font,30]);c.font=font;
+for(const para of t.trim().split('\n')){let l='';for(const w of para.split(/\s+/)){if(l&&c.measureText(l+' '+w).width>920){rows.push([l,font,h]);l=w}else l=l?l+' '+w:w}rows.push([l,font,h])}}
+v.height=rows.reduce((s,r)=>s+r[2],0)+260;c=v.getContext('2d');c.fillStyle=P[0][0];c.fillRect(0,0,1080,v.height);c.fillStyle=P[0][1];c.direction='rtl';c.textAlign='center';
+let y=50;for(const[t,font,h]of rows){y+=h;c.font=font;c.fillText(t,540,y)}
+try{c.drawImage(await load(logo),70,v.height-170,130,130)}catch{}c.font='36px Cairo';c.fillText('Jesus Love',540,v.height-80);share(v)};
 designs();document.fonts.load('700 82px Amiri','عيد').then(draw);document.fonts.load('48px Cairo','عيد').then(draw);if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 const shrink=async(file,w,h)=>{const i=await load(URL.createObjectURL(file)),v=document.createElement('canvas');v.width=w;v.height=h;v.getContext('2d').drawImage(i,0,0,w,h);return v.toDataURL('image/jpeg',.8)};
 if(window.firebaseConfig?.apiKey){firebase.initializeApp(firebaseConfig);const au=firebase.auth(),db=firebase.firestore(),inc=firebase.firestore.FieldValue.increment(1);
@@ -47,7 +52,7 @@ const fail=()=>alert('راجع الإيميل وكلمة السر (6 حروف ع
 $('in').onclick=()=>au.signInWithEmailAndPassword($('em').value,$('pw').value).catch(fail);
 $('up').onclick=()=>au.createUserWithEmailAndPassword($('em').value,$('pw').value).catch(fail);
 db.doc('settings/app').onSnapshot(d=>{if(d.data()?.logo){logo=$('logo').src=d.data().logo;draw()}});
-db.doc('daily/now').onSnapshot(d=>{daily=d.data();if(!daily)return;const m=$('msg');m.textContent='';[daily.v,daily.m,daily.q].forEach(t=>m.append(el('p',t)));if(/^https:\/\//.test(daily.h)){const a=el('a','🎵 اسمع اللحن');a.href=daily.h;a.target='_blank';m.append(a)}});
+db.doc('daily/now').onSnapshot(d=>{daily=d.data();if(!daily)return;const m=$('msg');m.textContent='';[daily.v,daily.m,daily.q].filter(t=>t?.trim()).forEach(t=>m.append(el('p',t)));if(/^https:\/\//.test(daily.h)){const a=el('a','🎵 اسمع اللحن');a.href=daily.h;a.target='_blank';m.append(a)}});
 db.doc('quiz/now').onSnapshot(d=>{const q=d.data(),b=$('qbox');if(!q)return;b.textContent=q.q;const done='quiz'+q.id;q.o.map((t,i)=>[t,i]).sort(()=>Math.random()-.5).forEach(([t,i])=>b.append(document.createElement('br'),el('button',t,async()=>{if(localStorage[done])return alert('جاوبت قبل كده');const n=$('pname').value.trim();if(!n)return alert('اكتب اسمك الأول');localStorage[done]=1;if(i==0)await db.doc('scores/'+au.currentUser.uid).set({n,p:inc},{merge:true});alert(i==0?'صح 🎉':'الإجابة: '+q.o[0])})))});
 db.collection('scores').orderBy('p','desc').limit(10).onSnapshot(s=>{$('board').textContent='الترتيب';s.forEach(d=>$('board').append(el('div',d.data().n+' — '+d.data().p)))});
 db.collection('prayers').where('ok','==',true).onSnapshot(s=>{$('plist').textContent='';s.forEach(d=>{const x=el('div',d.data().text);x.className='b';const k='p'+d.id;x.append(document.createElement('br'),el('button','صليتلك 🙏 '+d.data().c,()=>{if(!localStorage[k]){localStorage[k]=1;d.ref.update({c:inc})}}));$('plist').append(x)})});
@@ -56,5 +61,8 @@ db.collection('templates').onSnapshot(s=>{custom=s.docs.map(d=>d.data());designs
 const save=p=>p.then(()=>alert('تم')).catch(e=>alert(e.message));
 $('saveD').onclick=()=>save(db.doc('daily/now').set({v:$('av').value,m:$('am').value,q:$('aq').value,h:$('ah').value}));
 $('saveQ').onclick=()=>save(db.doc('quiz/now').set({id:Date.now(),q:$('qq').value,o:['o0','o1','o2'].map(i=>$(i).value)}));
-$('lf').onchange=async e=>save(db.doc('settings/app').set({logo:await shrink(e.target.files[0],400,400)}));
+$('lf').onchange=async e=>{const i=await load(URL.createObjectURL(e.target.files[0])),v=document.createElement('canvas');v.width=v.height=400;const k=400/Math.max(i.width,i.height),w=i.width*k,h=i.height*k;v.getContext('2d').drawImage(i,(400-w)/2,(400-h)/2,w,h);save(db.doc('settings/app').set({logo:v.toDataURL('image/png')}))};
 $('tfile').onchange=async e=>save(db.collection('templates').add({feast:$('tf').value,img:await shrink(e.target.files[0],1080,1350)}))}
+// تثبيت التطبيق
+if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){let ask=null;const b=el('button','تثبيت التطبيق',async()=>{if(!ask)return alert('من قائمة المتصفح اختار: إضافة إلى الشاشة الرئيسية');ask.prompt();const r=await ask.userChoice;ask=null;if(r.outcome=='accepted'){alert('تم التثبيت');b.remove()}});$('acc').before(b);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});addEventListener('appinstalled',()=>b.remove())}
