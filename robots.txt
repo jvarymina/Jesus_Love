@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jvarymina.github.io/Jesus_Love/sitemap.xml

@@ -1,15 +1,42 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jesus Love</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=4"></head><body>
-<header><img id="logo" src="icon.png" alt=""><h1>Jesus Love</h1><button id="bell" title="الإشعارات">🔔</button><button id="adm" hidden>الإدارة</button><button id="acc">تسجيل الدخول</button></header><div id="links" style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:6px"></div><nav id="nav"></nav><main>
-<section id="daily"><div class="b" id="msg">لسه مفيش رسالة النهارده</div><button id="shareMsg">شارك على واتساب</button></section>
-<section id="quiz"><div class="b"><input id="pname" maxlength="30" placeholder="اسمك"><div id="qbox">مفيش سؤال دلوقتي</div></div><div class="b" id="board"></div></section>
-<section id="pray"><div class="b"><textarea id="ptext" maxlength="300" placeholder="اكتب طلبتك من غير اسمك"></textarea><button id="psend">ابعت</button></div><div id="plist"></div></section>
-<section id="cards"><select id="feast"></select><div id="designs"></div><input id="to" placeholder="اسم اللي هتبعتله"><input id="from" placeholder="اسمك"><textarea id="note" placeholder="رسالتك"></textarea><canvas id="cv" width="1080" height="1350"></canvas><small>تقدر تسحب الكلام بصباعك لفوق أو لتحت</small><br><button id="shareCard">شارك البطاقة</button></section>
-<section id="sugg"><div class="b">عندك اقتراح أو حاجة عايز تتعدل؟ ابعتها للإدارة<input id="sname" maxlength="40" placeholder="اسمك (اختياري)"><textarea id="stext" maxlength="500" rows="5" placeholder="اكتب اقتراحك هنا"></textarea><button id="ssend">ابعت الاقتراح</button></div></section><section id="notif"><div class="b">الإشعارات<br><button id="penable" hidden>🔔 فعّل إشعارات الموبايل</button><input id="rname" maxlength="40" placeholder="اسمك على الرد (اختياري)"></div><div id="nlist">مفيش إشعارات لسه</div></section><section id="login"><div class="b"><input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="كلمة السر"><button id="in">دخول</button> <button id="up">حساب جديد</button></div></section><section id="admin"><div id="panel">
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jesus Love | رسالة يومية ومسابقة وبطاقات أعياد</title>
+<meta name="description" content="آية وتأمل كل يوم، مسابقة من الكتاب المقدس، وبطاقات تهنئة لكل الأعياد القبطية.">
+<meta name="theme-color" content="#071c36">
+<link rel="canonical" href="https://jvarymina.github.io/Jesus_Love/">
+<meta property="og:type" content="website"><meta property="og:title" content="Jesus Love"><meta property="og:description" content="رسالة يومية ومسابقة وبطاقات أعياد"><meta property="og:url" content="https://jvarymina.github.io/Jesus_Love/"><meta property="og:image" content="https://jvarymina.github.io/Jesus_Love/icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Jesus Love","url":"https://jvarymina.github.io/Jesus_Love/","inLanguage":"ar","applicationCategory":"LifestyleApplication"}</script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=10">
+</head>
+<body>
+<header><img id="logo" src="icon.png" alt="" width="44" height="44"><h1>Jesus Love</h1><button id="bell" title="الإشعارات">🔔</button></header>
+<main>
+<section id="daily"><div class="b" id="msg"></div><button id="shareMsg" class="wide">شارك على واتساب</button></section>
+<section id="quiz"><div class="b"><input id="pname" maxlength="30" placeholder="اسمك"><div id="qbox"></div></div><div class="b" id="board">الترتيب</div></section>
+<section id="cards"><select id="feast"></select><div id="designs" class="row"></div><input id="to" placeholder="اسم اللي هتبعتله"><input id="from" placeholder="اسمك"><textarea id="note" placeholder="رسالتك"></textarea><div id="notes" class="row"></div><canvas id="cv" width="1080" height="1350"></canvas><small>تقدر تسحب الكلام بصباعك لفوق أو لتحت</small><label>حجم الكلام<input type="range" id="size" min="0.5" max="1.8" step="0.05" value="1"></label><button id="shareCard" class="wide">شارك البطاقة</button></section>
+<section id="more">
+<div class="b">عندك اقتراح أو حاجة عايز تتعدل؟<input id="sname" maxlength="40" placeholder="اسمك (اختياري)"><textarea id="stext" maxlength="500" rows="4" placeholder="اكتب اقتراحك هنا"></textarea><button id="ssend" class="wide">ابعت الاقتراح</button></div>
+<div class="b"><div id="links" class="row"></div><a href="verses.html">آيات وتأملات</a></div>
+<div class="b"><button id="install" class="wide" hidden>تثبيت التطبيق</button><button id="adm" class="wide" hidden>لوحة الإدارة</button><button id="acc" class="wide">دخول الإدارة</button></div>
+</section>
+<section id="notif"><div class="b">الإشعارات<br><button id="penable" hidden>🔔 فعّل إشعارات الموبايل</button><input id="rname" maxlength="40" placeholder="اسمك على الرد (اختياري)"></div><div id="nlist">مفيش إشعارات لسه</div></section>
+<section id="login"><div class="b"><input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="كلمة السر"><button id="in">دخول</button> <button id="up">حساب جديد</button></div></section>
+<section id="admin">
+<div class="b">إضافة سريعة (كل سطر عنصر)<select id="btype"><option value="daily">رسائل: الآية | التأمل | السؤال</option><option value="quiz">أسئلة: السؤال | الصح | غلط | غلط</option></select><textarea id="btext" rows="6" placeholder="الصق السطور هنا"></textarea><button id="bulk" class="wide">ضيف الكل</button><details><summary>اللي ضفته</summary><div id="lib"></div></details></div>
+<div class="b">رسالة النهارده<textarea id="av" placeholder="الآية"></textarea><textarea id="am" placeholder="التأمل"></textarea><input id="aq" placeholder="السؤال"><input id="ah" placeholder="لينك اللحن من القناة"><button id="saveD">حفظ</button></div>
+<div class="b">سؤال النهارده<input id="qq" placeholder="السؤال"><input id="o0" placeholder="الإجابة الصح"><input id="o1" placeholder="إجابة غلط"><input id="o2" placeholder="إجابة غلط"><button id="saveQ">نشر</button></div>
+<div class="b">ابعت إشعار للناس<textarea id="ntext" maxlength="500" rows="3" placeholder="اكتب الإشعار"></textarea><button id="sendR">ابعت ويسمح بالرد</button> <button id="sendN">ابعت من غير رد</button><div id="nsent"></div></div>
+<div class="b">كارت من عندك<select id="tf"></select><input type="file" id="tfile" accept="image/*"></div>
 <div class="b">لوجو القناة<input type="file" id="lf" accept="image/*"></div>
 <div class="b">لينكات القناة<input id="lwa" type="url" placeholder="لينك قناة واتساب"><input id="lfb" type="url" placeholder="لينك صفحة فيسبوك"><button id="saveL">حفظ اللينكات</button></div>
-<div class="b">رسالة النهارده<textarea id="av" placeholder="الآية"></textarea><textarea id="am" placeholder="التأمل"></textarea><input id="aq" placeholder="السؤال"><input id="ah" placeholder="لينك اللحن من القناة"><button id="saveD">حفظ</button></div>
-<div class="b">سؤال المسابقة<input id="qq" placeholder="السؤال"><input id="o0" placeholder="الإجابة الصح"><input id="o1" placeholder="إجابة غلط"><input id="o2" placeholder="إجابة غلط"><button id="saveQ">نشر</button></div>
-<div class="b">كارت من عندك<select id="tf"></select><input type="file" id="tfile" accept="image/*"></div>
-<div class="b">ابعت إشعار للناس<textarea id="ntext" maxlength="500" rows="3" placeholder="اكتب الإشعار"></textarea><button id="sendR">ابعت ويسمح بالرد</button> <button id="sendN">ابعت من غير رد</button><div id="nsent"></div></div><div class="b">اقتراحات الناس<div id="suggs"></div></div><div class="b">طلبات مستنية مراجعة<div id="pending"></div></div><div class="b">الأعضاء<div id="users"></div></div></div></section></main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="cards.js?v=3"></script><script src="app.js?v=5"></script><script src="push-config.js?v=6"></script><script src="notify.js?v=4"></script></body></html>
+<div class="b">اقتراحات الناس<div id="suggs"></div></div>
+<div class="b">الأعضاء<div id="users"></div></div>
+</section>
+</main>
+<nav id="nav"></nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script><script src="content.js?v=10"></script><script src="cards.js?v=10"></script><script src="app.js?v=10"></script><script src="push-config.js?v=10"></script><script src="notify.js?v=10"></script>
+</body></html>

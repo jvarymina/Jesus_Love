@@ -1,1 +1,1 @@
-{"hosting":{"public":".","ignore":["firebase.json","*.rules","README.md"]},"firestore":{"rules":"firestore.rules"}}
+{"hosting":{"public":".","ignore":["firebase.json","*.rules","README.md","src/**","tools/**","content/**","tsconfig.json"]},"firestore":{"rules":"firestore.rules"}}

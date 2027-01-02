@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"es2020","lib":["es2022","dom","dom.iterable"],"strict":true,"rootDir":"src","outDir":".","types":[],"newLine":"lf"},"include":["src"],"exclude":[]}
