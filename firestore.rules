@@ -1,61 +1,42 @@
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function admin() {
-      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+  match /databases/{db}/documents {
+    function admin() { return request.auth != null && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    match /{c}/{id} {
+      allow read: if c in ['settings','daily','quiz','templates','scores'];
+      allow write: if admin();
     }
-
-    // الأعضاء
     match /users/{uid} {
-      allow read: if admin() || (signedIn() && request.auth.uid == uid);
-      allow create, update: if signedIn() && request.auth.uid == uid
+      allow read: if admin();
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email'])
         && request.resource.data.email == request.auth.token.email;
     }
-
-    // الأدمن
     match /admins/{uid} {
-      allow read: if admin() || (signedIn() && request.auth.uid == uid);
-      allow create, update, delete: if admin() && request.auth.uid != uid;
+      allow read: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if admin();
     }
-
-    // اللوجو ورسالة النهارده وسؤال المسابقة وكروت الأدمن
-    match /settings/{id} { allow read: if true; allow write: if admin(); }
-    match /daily/{id} { allow read: if true; allow write: if admin(); }
-    match /quiz/{id} { allow read: if true; allow write: if admin(); }
-    match /templates/{id} { allow read: if true; allow write: if admin(); }
-
-    // ترتيب المسابقة
-    match /scores/{uid} {
-      allow read: if true;
-      allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.n is string && request.resource.data.n.size() <= 100
-        && request.resource.data.p == 1;
-      allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.n is string && request.resource.data.n.size() <= 100
-        && request.resource.data.p == resource.data.p + 1;
-      allow delete: if admin();
-    }
-
-    // ركن الصلاة
     match /prayers/{id} {
       allow read: if resource.data.ok == true || admin();
-      allow create: if signedIn()
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['text','ok','c'])
         && request.resource.data.text is string && request.resource.data.text.size() <= 300
         && request.resource.data.ok == false && request.resource.data.c == 0;
-      allow update: if admin() || (signedIn() && resource.data.ok == true
+      allow update: if request.auth != null && resource.data.ok == true
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['c'])
-        && request.resource.data.c == resource.data.c + 1);
-      allow delete: if admin();
+        && request.resource.data.c == resource.data.c + 1;
     }
-
-    // الاقتراحات
+    match /scores/{uid} {
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n','p'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 30
+        && request.resource.data.p == (resource == null ? 1 : resource.data.p + 1);
+    }
     match /suggestions/{id} {
-      allow create: if signedIn()
+      allow read: if admin();
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['text','name','at'])
         && request.resource.data.text is string && request.resource.data.text.size() <= 500
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.at is number;
-      allow read, delete: if admin();
     }
   }
 }
