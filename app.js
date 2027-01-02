@@ -1,5 +1,5 @@
 const $=i=>document.getElementById(i),el=(t,x,f)=>{const e=document.createElement(t);e.textContent=x;if(f)e.onclick=f;return e};
-const tabs={daily:'رسالة النهارده',quiz:'المسابقة',pray:'ركن الصلاة',cards:'بطاقات الأعياد'};
+const tabs={daily:'رسالة النهارده',quiz:'المسابقة',pray:'ركن الصلاة',cards:'بطاقات الأعياد',sugg:'اقتراحات'};
 const show=k=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==k));[...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.k==k))};
 for(const k in tabs){const b=el('button',tabs[k],()=>show(k));b.dataset.k=k;$('nav').append(b)}show('daily');$('acc').onclick=()=>show('login');
 const F=[['الميلاد المجيد','🌟','كل سنة وأنت طيب، المسيح وُلد'],['الختان','🕊️'],['الغطاس','💧'],['عرس قانا الجليل','🏺'],['دخول المسيح الهيكل','🕯️'],['البشارة','⚜️'],['أحد الشعانين','🌿'],['خميس العهد','🍇'],['القيامة المجيد','🌅','المسيح قام.. بالحقيقة قام'],['أحد توما','✋'],['دخول المسيح أرض مصر','🌴'],['الصعود','☁️'],['العنصرة','🔥'],['الرسل','📜'],['التجلي','✨'],['العذراء مريم','🌹'],['النيروز','🌾'],['الصليب','✝️'],['رأس السنة','🎆']];
@@ -48,7 +48,8 @@ let me=null,isAdmin=false,off=[];
 au.onAuthStateChanged(u=>{if(!u)return au.signInAnonymously();off.forEach(f=>f());off=[];me=u;isAdmin=false;$('adm').hidden=true;$('acc').textContent=u.isAnonymous?'تسجيل الدخول':'خروج';
 if(u.isAnonymous)return;show('daily');db.doc('users/'+u.uid).set({email:u.email});
 off.push(db.doc('admins/'+u.uid).onSnapshot(d=>{isAdmin=d.exists;$('adm').hidden=!isAdmin;$('adm').textContent='الإدارة';if(!isAdmin)return show('daily');
-off.push(db.collection('prayers').where('ok','==',false).onSnapshot(s=>{$('pending').textContent='';s.forEach(d=>$('pending').append(el('p',d.data().text),el('button','موافقة',()=>d.ref.update({ok:true})),el('button','حذف',()=>d.ref.delete())))}),
+off.push(db.collection('suggestions').orderBy('at','desc').onSnapshot(s=>{const b=$('suggs');b.textContent=s.empty?'لسه مفيش اقتراحات':'';s.forEach(d=>{const x=d.data(),p=el('p',x.text);p.style.whiteSpace='pre-wrap';b.append(p,el('small',(x.name||'من غير اسم')+' · '+new Date(x.at).toLocaleDateString('ar-EG')+' '),el('button','حذف',()=>{if(confirm('تمسح الاقتراح؟'))d.ref.delete()}))})},e=>{$('suggs').textContent='الاقتراحات مش ظاهرة: '+e.message}),
+db.collection('prayers').where('ok','==',false).onSnapshot(s=>{$('pending').textContent='';s.forEach(d=>$('pending').append(el('p',d.data().text),el('button','موافقة',()=>d.ref.update({ok:true})),el('button','حذف',()=>d.ref.delete())))}),
 db.collection('users').onSnapshot(async s=>{const a=(await db.collection('admins').get()).docs.map(d=>d.id);$('users').textContent='';s.forEach(x=>{if(x.id==u.uid)return;const on=a.includes(x.id),r=db.doc('admins/'+x.id);const p=el('p',x.data().email+' ');p.append(el('button',on?'رجّعه مستخدم عادي':'خليه أدمن',async e=>{await(on?r.delete():r.set({}));e.target.textContent='تم'}));$('users').append(p)})}))}))});
 $('adm').onclick=()=>{const inside=$('admin').classList.contains('on');show(inside?'daily':'admin');$('adm').textContent=inside?'الإدارة':'وضع المستخدم'};
 $('acc').onclick=()=>me&&!me.isAnonymous?au.signOut():show('login');
@@ -61,6 +62,8 @@ db.doc('quiz/now').onSnapshot(d=>{const q=d.data(),b=$('qbox');if(!q)return;b.te
 db.collection('scores').orderBy('p','desc').limit(10).onSnapshot(s=>{$('board').textContent='الترتيب';s.forEach(d=>$('board').append(el('div',d.data().n+' — '+d.data().p)))});
 db.collection('prayers').where('ok','==',true).onSnapshot(s=>{$('plist').textContent='';s.forEach(d=>{const x=el('div',d.data().text);x.className='b';const k='p'+d.id;x.append(document.createElement('br'),el('button','صليتلك 🙏 '+d.data().c,()=>{if(!localStorage[k]){localStorage[k]=1;d.ref.update({c:inc})}}));$('plist').append(x)})});
 $('psend').onclick=async()=>{const t=$('ptext').value.trim();if(t){await db.collection('prayers').add({text:t,ok:false,c:0});$('ptext').value='';alert('هتظهر بعد المراجعة')}};
+$('ssend').onclick=async()=>{const t=$('stext').value.trim();if(!t)return alert('اكتب الاقتراح الأول');$('ssend').disabled=true;
+try{await db.collection('suggestions').add({text:t,name:$('sname').value.trim(),at:Date.now()});$('stext').value='';alert('وصل للإدارة، شكرًا ليك 🙏')}catch{alert('الاقتراح ما اتبعتش، جرّب تاني بعدين')}$('ssend').disabled=false};
 db.collection('templates').onSnapshot(s=>{custom=s.docs.map(d=>d.data());designs()});
 const save=p=>p.then(()=>alert('تم')).catch(e=>alert(e.message));
 $('saveD').onclick=()=>save(db.doc('daily/now').set({v:$('av').value,m:$('am').value,q:$('aq').value,h:$('ah').value}));
