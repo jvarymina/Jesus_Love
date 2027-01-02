@@ -5,10 +5,12 @@ for(const k in tabs){const b=el('button',tabs[k],()=>show(k));b.dataset.k=k;$('n
 const F=[['الميلاد المجيد','🌟','كل سنة وأنت طيب، المسيح وُلد'],['الختان','🕊️'],['الغطاس','💧'],['عرس قانا الجليل','🏺'],['دخول المسيح الهيكل','🕯️'],['البشارة','⚜️'],['أحد الشعانين','🌿'],['خميس العهد','🍇'],['القيامة المجيد','🌅','المسيح قام.. بالحقيقة قام'],['أحد توما','✋'],['دخول المسيح أرض مصر','🌴'],['الصعود','☁️'],['العنصرة','🔥'],['الرسل','📜'],['التجلي','✨'],['العذراء مريم','🌹'],['النيروز','🌾'],['الصليب','✝️'],['رأس السنة','🎆']];
 for(const s of [$('feast'),$('tf')])F.forEach((f,i)=>s.add(new Option('عيد '+f[0],i)));
 const load=src=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src});
-let logo='icon.png',custom=[],bg=null,style=0,ty=null;
+let logo='icon.png',custom=[],bg=null,style=-1,ty=null;
+let iconLogo=null;
 const P=[['#0b3a68','#f6ecd6'],['#7c0f17','#ffe9b0'],['#f6ecd6','#5a1015']];
 function wrap(c,t,y,w,h){let l='';for(const word of t.split(/\s+/)){if(l&&c.measureText(l+' '+word).width>w){c.fillText(l,540,y);y+=h;l=word}else l=l?l+' '+word:word}c.fillText(l,540,y);return y+h}
-async function draw(){const c=$('cv').getContext('2d'),f=F[$('feast').value],[a,b]=P[style];c.direction='rtl';c.textAlign='center';
+async function draw(){const c=$('cv').getContext('2d'),f=F[$('feast').value],[a,b]=P[style]||P[0];c.direction='rtl';c.textAlign='center';
+if(!bg&&style<0){drawIcon(c,+$('feast').value,{to:$('to').value.trim(),from:$('from').value.trim(),note:$('note').value.trim(),size:+($('size')?.value||1),logo:iconLogo});return}
 if(bg){c.drawImage(bg.img,0,0,1080,1350)}else{const g=c.createRadialGradient(540,380,50,540,600,1000);g.addColorStop(0,['#1f5591','#a82531','#fffaf0'][style]);g.addColorStop(1,['#061a33','#3d060b','#e9d6ad'][style]);c.fillStyle=g;c.fillRect(0,0,1080,1350);
 c.fillStyle=c.strokeStyle=style==2?'#9a7425':'#e2bd6a';for(let i=0;i<90;i++){c.globalAlpha=.15+(i%5)/10;c.beginPath();c.arc(70+i*397%940,70+i*233%1200,1+i%4,0,7);c.fill()}
 c.globalAlpha=.35;c.lineWidth=2;for(let i=0;i<36;i++){const t=i*Math.PI/18;c.beginPath();c.moveTo(540+180*Math.cos(t),330+180*Math.sin(t));c.lineTo(540+(i%2?235:275)*Math.cos(t),330+(i%2?235:275)*Math.sin(t));c.stroke()}c.globalAlpha=1;
@@ -25,7 +27,7 @@ try{const l=await load(logo);c.drawImage(l,70,1150,130,130)}catch{}
 c.font='36px Cairo';c.fillText('Jesus Love',540,1260)}
 // يختار أهدى منطقة في الصورة (أقل تفاصيل) لوضع الكلام
 function calm(img){const v=document.createElement('canvas');v.width=108;v.height=135;const c=v.getContext('2d');c.drawImage(img,0,0,108,135);const d=c.getImageData(0,0,108,135).data,row=[];for(let y=0;y<135;y++){let s=0;for(let x=8;x<100;x++){const i=(y*108+x)*4;s+=Math.abs(d[i]+d[i+1]+d[i+2]-d[i+4]-d[i+5]-d[i+6])}row.push(s)}let best=20,min=1e12;for(let y=10;y<=55;y++){const s=row.slice(y,y+60).reduce((p,q)=>p+q);if(s<min){min=s;best=y}}return best*10+90}
-function designs(){const d=$('designs');d.textContent='';bg=null;ty=null;P.forEach((_,i)=>d.append(el('button','تصميم '+(i+1),()=>{style=i;bg=null;ty=null;draw()})));
+function designs(){const d=$('designs');d.textContent='';bg=null;ty=null;d.append(el('button','أيقونة',()=>{style=-1;bg=null;ty=null;draw()}));P.forEach((_,i)=>d.append(el('button','تصميم '+(i+1),()=>{style=i;bg=null;ty=null;draw()})));
 custom.filter(t=>t.feast==$('feast').value).forEach((t,i)=>d.append(el('button','كارت '+(i+1),async()=>{const img=await load(t.img);bg={img,y:calm(img)};ty=null;draw()})));draw()}
 $('feast').onchange=designs;['to','from','note'].forEach(i=>$(i).oninput=draw);
 $('cv').onpointermove=e=>{if(e.buttons){const r=$('cv').getBoundingClientRect();ty=Math.max(100,Math.min(800,(e.clientY-r.top)/r.height*1350));draw()}};
@@ -38,6 +40,7 @@ for(const para of t.trim().split('\n')){let l='';for(const w of para.split(/\s+/
 v.height=rows.reduce((s,r)=>s+r[2],0)+260;c=v.getContext('2d');c.fillStyle=P[0][0];c.fillRect(0,0,1080,v.height);c.fillStyle=P[0][1];c.direction='rtl';c.textAlign='center';
 let y=50;for(const[t,font,h]of rows){y+=h;c.font=font;c.fillText(t,540,y)}
 try{c.drawImage(await load(logo),70,v.height-170,130,130)}catch{}c.font='36px Cairo';c.fillText('Jesus Love',540,v.height-80);share(v)};
+load(logo).then(i=>{iconLogo=i;draw()}).catch(()=>{});
 designs();document.fonts.load('700 82px Amiri','عيد').then(draw);document.fonts.load('48px Cairo','عيد').then(draw);if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 const shrink=async(file,w,h)=>{const i=await load(URL.createObjectURL(file)),v=document.createElement('canvas');v.width=w;v.height=h;v.getContext('2d').drawImage(i,0,0,w,h);return v.toDataURL('image/jpeg',.8)};
 if(window.firebaseConfig?.apiKey){firebase.initializeApp(firebaseConfig);const au=firebase.auth(),db=firebase.firestore(),inc=firebase.firestore.FieldValue.increment(1);
@@ -52,7 +55,7 @@ $('acc').onclick=()=>me&&!me.isAnonymous?au.signOut():show('login');
 const fail=()=>alert('راجع الإيميل وكلمة السر (6 حروف على الأقل)');
 $('in').onclick=()=>au.signInWithEmailAndPassword($('em').value,$('pw').value).catch(fail);
 $('up').onclick=()=>au.createUserWithEmailAndPassword($('em').value,$('pw').value).catch(fail);
-db.doc('settings/app').onSnapshot(d=>{if(d.data()?.logo){logo=$('logo').src=d.data().logo;draw()}});
+db.doc('settings/app').onSnapshot(d=>{if(d.data()?.logo){logo=$('logo').src=d.data().logo;load(logo).then(i=>{iconLogo=i;draw()})}});
 db.doc('daily/now').onSnapshot(d=>{daily=d.data();if(!daily)return;const m=$('msg');m.textContent='';[daily.v,daily.m,daily.q].filter(t=>t?.trim()).forEach(t=>m.append(el('p',t)));if(/^https:\/\//.test(daily.h)){const a=el('a','🎵 اسمع اللحن');a.href=daily.h;a.target='_blank';m.append(a)}});
 db.doc('quiz/now').onSnapshot(d=>{const q=d.data(),b=$('qbox');if(!q)return;b.textContent=q.q;const done='quiz'+q.id;q.o.map((t,i)=>[t,i]).sort(()=>Math.random()-.5).forEach(([t,i])=>b.append(document.createElement('br'),el('button',t,async()=>{if(localStorage[done])return alert('جاوبت قبل كده');const n=$('pname').value.trim();if(!n)return alert('اكتب اسمك الأول');localStorage[done]=1;if(i==0)await db.doc('scores/'+au.currentUser.uid).set({n,p:inc},{merge:true});alert(i==0?'صح 🎉':'الإجابة: '+q.o[0])})))});
 db.collection('scores').orderBy('p','desc').limit(10).onSnapshot(s=>{$('board').textContent='الترتيب';s.forEach(d=>$('board').append(el('div',d.data().n+' — '+d.data().p)))});
