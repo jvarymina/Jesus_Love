@@ -28,3 +28,4 @@ canvas{display:block;width:min(100%,48dvh);margin:var(--gap) auto;border-radius:
 label{display:block;margin-top:8px}
 @media (min-width:700px){body{font-size:17px}.b{padding:22px}}
 [hidden]{display:none!important}
+#warn{border-color:var(--gold);color:var(--gold);font-weight:700}

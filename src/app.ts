@@ -29,7 +29,24 @@ $('acc').onclick = () => show('login');
 // ---------- المحتوى الجاهز ----------
 const today = () => new Date().toLocaleDateString('en-CA');
 const dayNumber = () => Math.floor(Date.parse(today()) / 864e5);
-const pick = <T>(list: T[]) => list[dayNumber() % list.length];
+// اللفة بتبدأ من يوم الإطلاق، فأول محتوى هو أول سطر
+const START = Date.parse('2027-01-02') / 864e5;
+const position = (length: number) => (((dayNumber() - START) % length) + length) % length;
+const pick = <T>(list: T[]) => list[position(list.length)];
+const WARN_AT = 3;
+// كام يوم فاضل بعد النهارده قبل ما المحتوى يتكرر
+function checkRepeat() {
+  const lines: string[] = [];
+  for (const [name, total] of [['الآيات', window.CONTENT.daily.length + extraDaily.length], ['الأسئلة', window.CONTENT.quiz.length + extraQuiz.length]] as const) {
+    const left = total - 1 - position(total);
+    if (left <= WARN_AT) lines.push(left ? `⚠️ ${name}: فاضل ${left === 1 ? 'يوم جديد واحد' : left === 2 ? 'يومين جداد' : left + ' أيام جديدة'} وبعدها هتتكرر. ضيف من «إضافة سريعة».` : `⚠️ ${name}: النهارده آخر يوم، ومن بكرة هتتكرر. ضيف من «إضافة سريعة».`);
+  }
+  const box = $('warn');
+  box.textContent = '';
+  for (const t of lines) box.append(el('p', t));
+  box.hidden = !lines.length;
+  $('adm').textContent = lines.length ? '⚠️ لوحة الإدارة' : 'لوحة الإدارة';
+}
 let extraDaily: Daily[] = [], extraQuiz: Quiz[] = [];
 let adminDaily: Daily | null = null, adminQuiz: Quiz | null = null;
 let daily: Daily, quiz: Quiz;
@@ -61,6 +78,7 @@ function renderQuiz() {
 }
 renderDaily();
 renderQuiz();
+checkRepeat();
 
 // ---------- البطاقات ----------
 const F = [['الميلاد المجيد', '🌟', 'كل سنة وأنت طيب، المسيح وُلد'], ['الختان', '🕊️'], ['الغطاس', '💧'], ['عرس قانا الجليل', '🏺'], ['دخول المسيح الهيكل', '🕯️'], ['البشارة', '⚜️'], ['أحد الشعانين', '🌿'], ['خميس العهد', '🍇'], ['القيامة المجيد', '🌅', 'المسيح قام.. بالحقيقة قام'], ['أحد توما', '✋'], ['دخول المسيح أرض مصر', '🌴'], ['الصعود', '☁️'], ['العنصرة', '🔥'], ['الرسل', '📜'], ['التجلي', '✨'], ['العذراء مريم', '🌹'], ['النيروز', '🌾'], ['الصليب', '✝️'], ['رأس السنة', '🎆']];
@@ -237,10 +255,10 @@ if (online()) {
   db.doc('daily/now').onSnapshot((d: any) => { adminDaily = d.data() || null; renderDaily() });
   db.doc('quiz/now').onSnapshot((d: any) => { adminQuiz = d.data() || null; renderQuiz() });
   db.collection('library').onSnapshot((s: any) => {
-    const all = s.docs.map((d: any) => ({ id: d.id, ...d.data() }));
+    const all = s.docs.map((d: any) => ({ id: d.id, ...d.data() })).sort((a: any, b: any) => (a.at || 0) - (b.at || 0));
     extraDaily = all.filter((x: any) => x.type === 'daily');
     extraQuiz = all.filter((x: any) => x.type === 'quiz');
-    renderDaily(); renderQuiz();
+    renderDaily(); renderQuiz(); checkRepeat();
     const box = $('lib'); box.textContent = all.length ? '' : 'لسه مضفتش حاجة';
     for (const x of all) {
       const p = el('p', x.type === 'daily' ? x.v : x.q + ' ');
@@ -285,7 +303,8 @@ if (online()) {
     for (const [n, line] of lines.entries()) {
       const p = line.split('|').map(x => x.trim());
       if (type === 'quiz' ? p.length !== 4 || p.some(x => !x) : !p[0] || p.length > 3) return alert('راجع السطر رقم ' + (n + 1));
-      batch.set(db.collection('library').doc(), type === 'quiz' ? { type, q: p[0], o: p.slice(1) } : { type, v: p[0], m: p[1] || '', q: p[2] || '' });
+      const at = Date.now() + n; // عشان الجديد يتحط في آخر اللفة
+      batch.set(db.collection('library').doc(), type === 'quiz' ? { type, at, q: p[0], o: p.slice(1) } : { type, at, v: p[0], m: p[1] || '', q: p[2] || '' });
     }
     save(batch.commit().then(() => { $('btext').value = '' }));
   };
