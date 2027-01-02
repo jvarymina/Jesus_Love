@@ -56,7 +56,8 @@ $('acc').onclick=()=>me&&!me.isAnonymous?au.signOut():show('login');
 const fail=()=>alert('راجع الإيميل وكلمة السر (6 حروف على الأقل)');
 $('in').onclick=()=>au.signInWithEmailAndPassword($('em').value,$('pw').value).catch(fail);
 $('up').onclick=()=>au.createUserWithEmailAndPassword($('em').value,$('pw').value).catch(fail);
-db.doc('settings/app').onSnapshot(d=>{if(d.data()?.logo){logo=$('logo').src=d.data().logo;load(logo).then(i=>{iconLogo=i;draw()})}});
+db.doc('settings/app').onSnapshot(d=>{const x=d.data()||{},box=$('links');box.textContent='';for(const[k,i,t]of[['wa','lwa','قناة الواتساب'],['fb','lfb','صفحة الفيسبوك']]){$(i).value=x[k]||'';if(/^https:\/\//.test(x[k])){const a=el('a',t);a.href=x[k];a.target='_blank';a.rel='noopener';box.append(a)}}
+if(d.data()?.logo){logo=$('logo').src=d.data().logo;load(logo).then(i=>{iconLogo=i;draw()})}});
 db.doc('daily/now').onSnapshot(d=>{daily=d.data();if(!daily)return;const m=$('msg');m.textContent='';[daily.v,daily.m,daily.q].filter(t=>t?.trim()).forEach(t=>m.append(el('p',t)));if(/^https:\/\//.test(daily.h)){const a=el('a','🎵 اسمع اللحن');a.href=daily.h;a.target='_blank';m.append(a)}});
 db.doc('quiz/now').onSnapshot(d=>{const q=d.data(),b=$('qbox');if(!q)return;b.textContent=q.q;const done='quiz'+q.id;q.o.map((t,i)=>[t,i]).sort(()=>Math.random()-.5).forEach(([t,i])=>b.append(document.createElement('br'),el('button',t,async()=>{if(localStorage[done])return alert('جاوبت قبل كده');const n=$('pname').value.trim();if(!n)return alert('اكتب اسمك الأول');localStorage[done]=1;if(i==0)await db.doc('scores/'+au.currentUser.uid).set({n,p:inc},{merge:true});alert(i==0?'صح 🎉':'الإجابة: '+q.o[0])})))});
 db.collection('scores').orderBy('p','desc').limit(10).onSnapshot(s=>{$('board').textContent='الترتيب';s.forEach(d=>$('board').append(el('div',d.data().n+' — '+d.data().p)))});
@@ -66,9 +67,10 @@ $('ssend').onclick=async()=>{const t=$('stext').value.trim();if(!t)return alert(
 try{await db.collection('suggestions').add({text:t,name:$('sname').value.trim(),at:Date.now()});$('stext').value='';alert('وصل للإدارة، شكرًا ليك 🙏')}catch{alert('الاقتراح ما اتبعتش، جرّب تاني بعدين')}$('ssend').disabled=false};
 db.collection('templates').onSnapshot(s=>{custom=s.docs.map(d=>d.data());designs()});
 const save=p=>p.then(()=>alert('تم')).catch(e=>alert(e.message));
+$('saveL').onclick=()=>{const wa=$('lwa').value.trim(),fb=$('lfb').value.trim();if([wa,fb].some(l=>l&&!/^https:\/\//.test(l)))return alert('اللينك لازم يبدأ بـ https://');save(db.doc('settings/app').set({wa,fb},{merge:true}))};
 $('saveD').onclick=()=>save(db.doc('daily/now').set({v:$('av').value,m:$('am').value,q:$('aq').value,h:$('ah').value}));
 $('saveQ').onclick=()=>save(db.doc('quiz/now').set({id:Date.now(),q:$('qq').value,o:['o0','o1','o2'].map(i=>$(i).value)}));
-$('lf').onchange=async e=>{const i=await load(URL.createObjectURL(e.target.files[0])),v=document.createElement('canvas');v.width=v.height=400;const k=400/Math.max(i.width,i.height),w=i.width*k,h=i.height*k;v.getContext('2d').drawImage(i,(400-w)/2,(400-h)/2,w,h);save(db.doc('settings/app').set({logo:v.toDataURL('image/png')}))};
+$('lf').onchange=async e=>{const i=await load(URL.createObjectURL(e.target.files[0])),v=document.createElement('canvas');v.width=v.height=400;const k=400/Math.max(i.width,i.height),w=i.width*k,h=i.height*k;v.getContext('2d').drawImage(i,(400-w)/2,(400-h)/2,w,h);save(db.doc('settings/app').set({logo:v.toDataURL('image/png')},{merge:true}))};
 $('tfile').onchange=async e=>save(db.collection('templates').add({feast:$('tf').value,img:await shrink(e.target.files[0],1080,1350)}))}
 // تثبيت التطبيق
 if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){let ask=null;const b=el('button','تثبيت التطبيق',async()=>{if(!ask)return alert('من قائمة المتصفح اختار: إضافة إلى الشاشة الرئيسية');ask.prompt();const r=await ask.userChoice;ask=null;if(r.outcome=='accepted'){alert('تم التثبيت');b.remove()}});$('acc').before(b);
